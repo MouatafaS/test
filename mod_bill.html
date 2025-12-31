@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فاتورة مبيعات #INV-2024-001 - FINGRID</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+    /* =========================================================
+       1. أساسيات الصفحة (Global Settings)
+       ========================================================= */
+    :root {
+        --primary: #2c5aa0;
+        --primary-dark: #1e3d72;
+        --secondary: #4caf50;
+        --danger: #f44336;
+        --warning: #ff9800;
+        --light: #f5f7fa;
+        --dark: #333;
+        --gray: #6c757d;
+        --border: #e0e0e0;
+        
+        --sidebar-width: 260px;
+        --header-height: 65px;
+        --shadow: 0 5px 20px rgba(0,0,0,0.08);
+        --transition: all 0.3s ease-in-out;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f0f2f5;
+        color: var(--dark);
+        direction: rtl;
+        text-align: right;
+        /* حل مشكلة العرض الزائد في الصفحة كلها */
+        overflow-x: hidden; 
+        width: 100%;
+        display: flex;
+        min-height: 100vh;
+    }
+
+    a { text-decoration: none; color: inherit; transition: var(--transition); }
+    ul { list-style: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* =========================================================
+       2. القائمة الجانبية (Sidebar)
+       ========================================================= */
+    .sidebar {
+        width: var(--sidebar-width);
+        min-width: var(--sidebar-width);
+        background: linear-gradient(180deg, var(--primary-dark) 0%, #1a3255 100%);
+        color: white;
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        right: 0;
+        z-index: 1000;
+        overflow-y: auto;
+        transition: var(--transition);
+        box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+    }
+
+    .sidebar-header {
+        height: var(--header-height);
+        display: flex; align-items: center; justify-content: center;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        background: rgba(0,0,0,0.2);
+    }
+    .sidebar-header h2 { font-size: 20px; font-weight: 700; color: #fff; margin: 0; }
+
+    .sidebar-menu { padding: 15px 0; }
+    .sidebar-menu a {
+        display: flex; align-items: center; padding: 12px 20px;
+        color: rgba(255,255,255,0.75); font-size: 14px; font-weight: 500;
+        border-right: 3px solid transparent; width: 100%; transition: var(--transition);
+    }
+    .sidebar-menu a:hover, .sidebar-menu a.active, .has-submenu.active > a {
+        background: rgba(255,255,255,0.1); color: #fff; border-right-color: var(--secondary);
+    }
+    .sidebar-menu i { width: 30px; text-align: center; margin-left: 10px; font-size: 16px; }
+
+    .submenu { display: none; background: rgba(0,0,0,0.25); }
+    .has-submenu.active .submenu { display: block; }
+    .submenu a { padding-right: 55px; font-size: 13px; color: rgba(255,255,255,0.6); }
+    
+    .has-submenu > a::after { content: '\f107'; font-family: 'Font Awesome 6 Free'; font-weight: 900; margin-right: auto; font-size: 12px; transition: 0.3s; opacity: 0.7; }
+    .has-submenu.active > a::after { transform: rotate(180deg); opacity: 1; }
+    .badge-soon { font-size: 10px; background: rgba(255,193,7,0.2); color: #ffc107; padding: 2px 6px; border-radius: 4px; margin-right: auto; }
+
+    .sidebar::-webkit-scrollbar { width: 5px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
+    /* =========================================================
+       3. الهيكل الرئيسي (Main Layout)
+       ========================================================= */
+    .main-content {
+        margin-right: var(--sidebar-width);
+        width: calc(100% - var(--sidebar-width));
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        transition: var(--transition);
+    }
+
+    .header {
+        background: white; height: var(--header-height); padding: 0 25px;
+        display: flex; align-items: center; justify-content: space-between;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        position: sticky; top: 0; z-index: 900; width: 100%;
+    }
+
+    .header-left h1 { font-size: 20px; color: var(--primary-dark); font-weight: 700; margin: 0; }
+    .menu-toggle { display: none; background: transparent; border: none; font-size: 22px; color: var(--gray); cursor: pointer; }
+
+    .header-right { display: flex; align-items: center; gap: 20px; }
+    .user-profile { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 5px 10px; border-radius: 30px; transition: 0.3s; }
+    .user-profile:hover { background: var(--light); }
+    .user-avatar { width: 35px; height: 35px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .user-info { display: flex; flex-direction: column; text-align: right; }
+    .user-info .name { font-size: 14px; font-weight: 700; }
+    .user-info .role { font-size: 11px; color: var(--gray); }
+    
+    .dropdown-menu { position: absolute; top: 120%; left: 0; width: 200px; background: white; border-radius: 8px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); padding: 10px 0; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: 0.3s; border: 1px solid var(--border); }
+    .profile-dropdown-container.active .dropdown-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+    .dropdown-menu a { display: block; padding: 8px 15px; color: var(--dark); font-size: 14px; }
+    .dropdown-menu a:hover { background: var(--light); color: var(--primary); }
+
+    /* =========================================================
+       4. محتوى الفاتورة (Invoice & Table Fixes)
+       ========================================================= */
+    .content { padding: 30px; width: 100%; flex: 1; }
+
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    .action-buttons { display: flex; gap: 10px; }
+
+    .invoice-container {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 30px;
+        width: 100%;
+        margin-bottom: 30px;
+    }
+
+    .invoice-preview { background: white; border-radius: 12px; padding: 40px; box-shadow: var(--shadow); width: 100%; }
+    
+    .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--primary); padding-bottom: 20px; margin-bottom: 30px; }
+    .company-info h2 { font-size: 24px; color: var(--primary-dark); margin-bottom: 5px; }
+    .invoice-number { font-size: 22px; font-weight: 700; color: var(--primary); display: block; margin-bottom: 5px; }
+    
+    /* حل مشكلة الجدول (The Fix) */
+    .items-section { 
+        margin-bottom: 30px; 
+        width: 100%; 
+        overflow-x: auto; /* يجبر السكرول هنا بس */
+        border: 1px solid var(--border);
+        border-radius: 8px;
+    }
+    
+    .items-table { 
+        width: 100%; 
+        min-width: 800px; /* عرض أدنى عشان يجبر السكرول يظهر */
+        border-collapse: collapse; 
+    }
+    
+    .items-table th { background: var(--primary); color: white; padding: 12px 15px; text-align: right; white-space: nowrap; }
+    .items-table td { padding: 12px 15px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .items-table tr:hover { background: rgba(44,90,160,0.03); }
+
+    /* Totals & Notes */
+    .totals-section { background: var(--light); padding: 20px; border-radius: 8px; width: 100%; max-width: 400px; margin-right: auto; }
+    .total-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+    .total-grand { font-size: 18px; font-weight: 700; color: var(--primary); }
+    .notes-content { background: var(--light); padding: 15px; border-radius: 5px; color: var(--dark); }
+
+    /* Actions Sidebar */
+    .actions-sidebar { background: white; border-radius: 12px; padding: 25px; box-shadow: var(--shadow); height: fit-content; position: sticky; top: 90px; }
+    .actions-title { font-size: 16px; font-weight: 700; color: var(--primary-dark); margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .action-buttons-vertical { display: flex; flex-direction: column; gap: 10px; }
+    
+    .btn { padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; font-size: 14px; }
+    .action-buttons-vertical .btn { justify-content: flex-start; text-align: right; width: 100%; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-secondary { background: var(--light); color: var(--dark); border: 1px solid var(--border); }
+    .btn-success { background: var(--secondary); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+
+    /* Timeline & Payments */
+    .timeline-item { display: flex; gap: 15px; padding-bottom: 15px; border-right: 2px solid var(--light); padding-right: 15px; position: relative; }
+    .timeline-item::before { content: ''; position: absolute; right: -6px; top: 0; width: 10px; height: 10px; background: var(--primary); border-radius: 50%; }
+    .payment-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+    .payment-method { background: white; padding: 10px; border: 1px solid var(--border); border-radius: 6px; text-align: center; cursor: pointer; }
+    .payment-method.active { border-color: var(--primary); background: rgba(44,90,160,0.05); }
+
+    /* =========================================================
+       5. النوافذ المنبثقة (Modals)
+       ========================================================= */
+    .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1050; backdrop-filter: blur(2px); }
+    .overlay.active { display: block; }
+    .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1100; width: 90%; max-width: 600px; background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
+    .modal.active { display: block; animation: fadeIn 0.3s; }
+    @keyframes fadeIn { from { opacity: 0; transform: translate(-50%, -60%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+    .modal-header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--primary); color: white; }
+    .modal-body { padding: 20px; }
+    .modal-footer { padding: 15px 20px; border-top: 1px solid var(--border); text-align: left; background: #f9f9f9; }
+    .form-control { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
+
+    /* =========================================================
+       6. التجاوب (Responsive Rules) - حل المشاكل
+       ========================================================= */
+    @media (max-width: 992px) {
+        .sidebar { right: -260px; } /* اخفاء السايدبار */
+        .sidebar.active { right: 0; box-shadow: 0 0 50px rgba(0,0,0,0.5); }
+        
+        .main-content {
+            margin-right: 0; /* إلغاء الهامش */
+            width: 100%;     /* الصفحة تاخد العرض كامل */
+        }
+        
+        .menu-toggle { display: block; } /* إظهار الزر */
+        
+        .invoice-container { grid-template-columns: 1fr; } /* العناصر فوق بعض */
+        .actions-sidebar { position: static; width: 100%; margin-top: 20px; }
+    }
+
+    @media (max-width: 768px) {
+        .header { padding: 0 15px; }
+        .content { padding: 15px; }
+        
+        .page-header { flex-direction: column; align-items: flex-start; gap: 15px; }
+        .action-buttons { width: 100%; }
+        .btn { width: 100%; justify-content: center; }
+        
+        .invoice-header { flex-direction: column; gap: 15px; }
+        .invoice-meta { text-align: right; width: 100%; }
+        .parties-section { grid-template-columns: 1fr; gap: 20px; }
+        .totals-section { max-width: 100%; }
+        
+        .user-info, .arrow-icon { display: none; }
+        .user-profile { padding: 0; background: transparent !important; }
+        .dropdown-menu { left: -10px; width: 200px; }
+    }
+</style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+<h2>
+    <i class="fas fa-calculator"></i>
+    
+   {# التعديل الصحيح #}
+{% if "api_token" in session %} 
+    
+    <span style="font-weight: 400; color: rgba(255, 255, 255, 0.7); margin-right: 5px;">
+        
+        {# تأكد إن g.current_project_name مبعوتة صح من الباك إند #}
+        {# أو استخدم session['subdomain'] كبديل مضمون حالياً #}
+        | {{ g.current_project_name }} 
+        
+    </span>
+{% else %}
+    FINGRID
+{% endif %}
+</h2>        </div>
+        <div class="sidebar-menu">
+    <ul>
+        <li class="mn_dashboard">
+            <a href="{{ url_for('dashboard.dashboard_home', subdomain_name=subdomain_name) }}" class="active">
+                <i class="fas fa-tachometer-alt"></i> <span>لوحة التحكم</span>
+            </a>
+        </li>
+
+        <li class="mn_hr_dashboard">
+            <a href="#">
+                <i class="fas fa-users-cog"></i> <span>الموارد البشرية <span class="badge-soon">قريباً</span></span>
+            </a>
+        </li>
+
+        <li class="has-submenu mn_sales">
+            <a href="#"><i class="fas fa-receipt"></i> <span>المبيعات</span></a>
+            <ul class="submenu">
+                <li><a href="/dashboard/invoices">إدارة الفواتير</a></li> <li><a href="#">إنشاء فاتورة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة عروض الأسعار <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إنشاء عرض سعر <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إشعارات دائنة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الفواتير المرتجعة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الفواتير الدورية <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">مدفوعات العملاء <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات المبيعات <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_pos">
+            <a href="#"><i class="fas fa-desktop"></i> <span>نقاط البيع</span></a>
+            <ul class="submenu">
+                <li><a href="#">بدأ البيع <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الجلسات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقرير نقاط البيع <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات نقاط البيع <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_shop">
+            <a href="#"><i class="fas fa-store"></i> <span>المتجر الإلكترونى</span></a>
+            <ul class="submenu">
+                <li><a href="#">إدارة المحتوي <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الإعدادات <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_manufacturing">
+            <a href="#"><i class="fas fa-industry"></i> <span>التصنيع</span></a>
+            <ul class="submenu">
+                <li><a href="#">خطط الإنتاج <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">قوائم مواد الإنتاج <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">أوامر التصنيع <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">التكاليف غير المباشرة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">محطات العمل <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الإعدادات <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_bookings">
+            <a href="#"><i class="fas fa-calendar-alt"></i> <span>الحجوزات</span></a>
+            <ul class="submenu">
+                <li><a href="#">إدارة الحجوزات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">أضف حجز <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة إعدادات الحجز <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_installments">
+            <a href="#"><i class="fas fa-money-check-alt"></i> <span>إدارة الاقساط</span></a>
+            <ul class="submenu">
+                <li><a href="#">اتفاقيات التقسيط <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الاقساط <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_commissions">
+            <a href="#"><i class="fas fa-hand-holding-usd"></i> <span>العمولات والمستهدف</span></a>
+            <ul class="submenu">
+                <li><a href="#">قواعد العمولة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">عمولات المبيعات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">فترات المبيعات <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_rental">
+            <a href="#"><i class="fas fa-building"></i> <span>الإيجارات والوحدات</span></a>
+            <ul class="submenu">
+                <li><a href="#">الوحدات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">أوامر الحجز <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">عقود الإيجار <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">أقساط عقود الإيجار <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">قواعد التسعير للإيجارات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الأسعار الموسمية <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الإعدادات <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_work_orders">
+            <a href="#"><i class="fas fa-clipboard-list"></i> <span>أوامر الشغل</span></a>
+            <ul class="submenu">
+                <li><a href="#">أوامر الشغل <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">أضف أمر شغل <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات أوامر الشغل <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_workflows">
+            <a href="#"><i class="fas fa-project-diagram"></i> <span>دورات العمل</span></a>
+            <ul class="submenu">
+                <li><a href="#">الإعدادات <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_clients">
+            <a href="#"><i class="fas fa-users"></i> <span>العملاء</span></a>
+            <ul class="submenu">
+                <li><a href="/dashboard/customers">إدارة العملاء</a></li> <li><a href="#">إضافة عميل جديد <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">المواعيد <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">قائمة الاتصال <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة علاقات العملاء <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات العميل <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_credits">
+            <a href="#"><i class="fas fa-coins"></i> <span>النقاط و الأرصدة</span></a>
+            <ul class="submenu">
+                <li><a href="#">إدارة شحن الأرصدة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة استهلاك الأرصدة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة الباقات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الإعدادات <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_memberships">
+            <a href="#"><i class="fas fa-id-card"></i> <span>العضويات</span></a>
+            <ul class="submenu">
+                <li><a href="#">إدارة العضويات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة الإشتراكات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الإعدادات <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_client_attendance">
+            <a href="#"><i class="fas fa-user-clock"></i> <span>حضور العملاء</span></a>
+            <ul class="submenu">
+                <li><a href="#">سجلات حضور العملاء <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_insurances">
+            <a href="#"><i class="fas fa-shield-alt"></i> <span>وكلاء التأمين</span></a>
+            <ul class="submenu">
+                <li><a href="#">إدارة وكلاء التأمين <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">أضف شركه تأمين <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_inventory">
+            <a href="#"><i class="fas fa-boxes"></i> <span>المخزون</span></a>
+            <ul class="submenu">
+                <li><a href="/dashboard/Stock/All_Products_Grid">المنتجات والخدمات</a></li> <li><a href="/dashboard/Stock/index">إدارة الإذون المخزنية</a></li> <li><a href="#">قوائم الأسعار <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="/dashboard/Stock/Stock_Management">المستودعات</a></li> <li><a href="#">إدارة الجرد <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات المخزون <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات المنتجات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="/dashboard/Stock/Stock_Moves">حركات المخزون</a></li> </ul>
+        </li>
+
+        <li class="has-submenu mn_purchases">
+            <a href="#"><i class="fas fa-truck-loading"></i> <span>المشتريات</span></a>
+            <ul class="submenu">
+                <li><a href="#">طلبات الشراء <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">طلبات عروض الأسعار <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">عروض أسعار المشتريات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">أوامر الشراء <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="/dashboard/bills">فواتير الشراء</a></li> <li><a href="#">مرتجعات المشتريات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إشعارات مدينة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="/dashboard/Vendors">إدارة الموردين</a></li> <li><a href="#">مدفوعات الموردين <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات فواتير الشراء <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات الموردين <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_time_tracking">
+            <a href="#"><i class="fas fa-hourglass-half"></i> <span>تتبع الوقت</span></a>
+            <ul class="submenu">
+                <li><a href="#">تتبع الوقت <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إنشاء فاتورة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات تتبع الوقت <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_finance">
+            <a href="#"><i class="fas fa-wallet"></i> <span>المالية</span></a>
+            <ul class="submenu">
+                <li><a href="#">المصروفات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">سندات القبض <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">خزائن وحسابات بنكية <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات المالية <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_accounting">
+            <a href="#"><i class="fas fa-calculator"></i> <span>الحسابات العامة</span></a>
+            <ul class="submenu">
+                <li><a href="/dashboard/Jornal_Entries">القيود اليومية</a></li> <li><a href="#">أضف قيد <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="/dashboard/coa">دليل الحسابات</a></li> <li><a href="#">مراكز التكلفة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الأصول <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات الحسابات العامه <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="/fiscal-year">السنة المالية</a></li> </ul>
+        </li>
+
+        <li class="has-submenu mn_cheque_cycle">
+            <a href="#"><i class="fas fa-money-check"></i> <span>دورة الشيكات</span></a>
+            <ul class="submenu">
+                <li><a href="#">الشيكات المدفوعه <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الشيكات المستلمه <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات دورة الشيكات <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_staffs">
+            <a href="#"><i class="fas fa-user-tie"></i> <span>الموظفين</span></a>
+            <ul class="submenu">
+                <li><a href="#">إدارة الموظفين <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة أدوار الموظفين <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة الورديات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الإعدادات <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_organizational">
+            <a href="#"><i class="fas fa-sitemap"></i> <span>الهيكل التنظيمي</span></a>
+            <ul class="submenu">
+                <li><a href="#">إدارة المسميات الوظيفية <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة الأقسام <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة المستويات الوظيفية <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة أنواع الوظائف <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الهيكل التنظيمي <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_attendance">
+            <a href="#"><i class="fas fa-clock"></i> <span>الحضور</span></a>
+            <ul class="submenu">
+                <li><a href="#">سجلات الحضور <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">أيام الحضور <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">دفاتر الحضور <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">أذونات إجازة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">طلبات الإجازة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة الورديات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">ورديات المخصصة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">سجل جلسات الحضور <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الإعدادات <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_payroll">
+            <a href="#"><i class="fas fa-file-invoice-dollar"></i> <span>المرتبات</span></a>
+            <ul class="submenu">
+                <li><a href="#">العقود <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">مسير الرواتب <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">قسائم الرواتب <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">السلف <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">بنود الراتب <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">قوالب الراتب <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الإعدادات <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_reports">
+            <a href="#"><i class="fas fa-chart-pie"></i> <span>التقارير</span></a>
+            <ul class="submenu">
+                <li><a href="/dashboard/reports">كل التقارير</a></li> <li><a href="#">تقارير المبيعات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير المشتريات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير الحسابات العامة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير التصنيع <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير الشيكات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير الـ SMS <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير النقاط و الأرصدة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير الموظفين <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير العضويات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير الأيجارات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير دورة العمل <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير أوامر الشغل <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير العملاء <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير المخزون <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">تقارير تتبع الوقت <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">سجل النشاطات للحساب <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_branches">
+            <a href="#"><i class="fas fa-code-branch"></i> <span>الفروع</span></a>
+            <ul class="submenu">
+                <li><a href="#">إدارة الفروع <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">أضف فرع <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات الفروع <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_templates">
+            <a href="#"><i class="fas fa-copy"></i> <span>القوالب</span></a>
+            <ul class="submenu">
+                <li><a href="#">قوالب للطباعة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">قوالب الفواتير الجاهزة <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">قوالب البريد الإلكتروني <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">قوالب الـ SMS <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">الشروط والأحكام <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة الملفات والمستندات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">قواعد الإرسال الآلي <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+
+        <li class="has-submenu mn_sites" style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+            <a href="#" id="settings-btn"><i class="fas fa-cogs"></i> <span>الإعدادات</span></a>
+            <ul class="submenu">
+                <li><a href="#">معلومات الحساب <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات الحساب <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات الـ SMTP <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">طرق الدفع <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات الـ SMS <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات الترقيم المتسلسل <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إعدادات الضرائب <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">إدارة التطبيقات <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">شعار وألوان النظام <span class="badge-soon">قريباً</span></a></li>
+                <li><a href="#">API <span class="badge-soon">قريباً</span></a></li>
+            </ul>
+        </li>
+    </ul>
+</div>
+    </div>
+
+    <!-- Overlay for mobile -->
+    <div class="overlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <button class="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>عرض الفاتورة</h1>
+            </div>
+            <div class="header-right">
+                <div class="user-profile">
+                    <div class="user-avatar">م</div>
+                    <span>محمد أحمد</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h2 class="page-title">فاتورة مبيعات #INV-2024-001</h2>
+                <div class="action-buttons">
+                    <a href="invoices.html" class="btn btn-secondary">
+                        <i class="fas fa-arrow-right"></i> العودة للقائمة
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="window.print()">
+                        <i class="fas fa-print"></i> طباعة الفاتورة
+                    </button>
+                    <button class="btn btn-success" id="download-pdf">
+                        <i class="fas fa-file-pdf"></i> تحميل PDF
+                    </button>
+                    <button class="btn btn-secondary" id="download-excel">
+                        <i class="fas fa-file-excel"></i> تصدير Excel
+                    </button>
+                    <button class="btn btn-warning" id="send-invoice">
+                        <i class="fas fa-paper-plane"></i> إرسال للعميل
+                    </button>
+                    <button class="btn btn-secondary" id="edit-invoice">
+                        <i class="fas fa-edit"></i> تعديل الفاتورة
+                    </button>
+                </div>
+            </div>
+
+            <div class="invoice-container">
+                <!-- Invoice Preview -->
+                <div class="invoice-preview">
+                    <!-- Invoice Header -->
+                    <div class="invoice-header">
+                        <div class="company-info">
+                            <h2>شركة FINGRID المحاسبية</h2>
+                            <p>الرياض - حي العليا - شارع الملك فهد</p>
+                            <p>هاتف: 0112345678 | البريد: info@fingrid.com</p>
+                            <p>السجل التجاري: 1010567890 | الرقم الضريبي: 310456789012</p>
+                        </div>
+                        <div class="invoice-meta">
+                            <div class="invoice-number">INV-2024-001</div>
+                            <div class="invoice-date">تاريخ الإصدار: 2024-03-20</div>
+                            <div class="invoice-date">تاريخ الاستحقاق: 2024-04-19</div>
+                            <div class="invoice-status status-overdue">غير مدفوعة - متأخرة</div>
+                        </div>
+                    </div>
+
+                    <!-- Parties Section -->
+                    <div class="parties-section">
+                        <div class="party-card">
+                            <div class="party-title">البائع</div>
+                            <div class="party-info">
+                                <p><strong>شركة FINGRID المحاسبية</strong></p>
+                                <p>الرياض - حي العليا</p>
+                                <p>هاتف: 0112345678</p>
+                                <p>البريد: info@fingrid.com</p>
+                                <p>الرقم الضريبي: 310456789012</p>
+                            </div>
+                        </div>
+                        <div class="party-card">
+                            <div class="party-title">العميل</div>
+                            <div class="party-info">
+                                <p><strong>شركة النور للتجارة</strong></p>
+                                <p>جدة - حي الصفا</p>
+                                <p>هاتف: 0123456789</p>
+                                <p>البريد: info@alnour.com</p>
+                                <p>الرقم الضريبي: 310123456789</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Items Table -->
+                    <div class="items-section">
+                        <table class="items-table">
+                            <thead>
+                                <tr>
+                                    <th width="5%">#</th>
+                                    <th width="45%">الوصف</th>
+                                    <th width="15%">الكمية</th>
+                                    <th width="15%">سعر الوحدة</th>
+                                    <th width="20%">المجموع</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="item-quantity">1</td>
+                                    <td class="item-description">
+                                        <strong>لابتوب ديل - طراز XPS 15</strong>
+                                        <br>
+                                        <small>مواصفات: Core i7, 16GB RAM, 512GB SSD</small>
+                                    </td>
+                                    <td class="item-quantity">2</td>
+                                    <td class="item-price">8,500.00 ج.م</td>
+                                    <td class="item-total">17,000.00 ج.م</td>
+                                </tr>
+                                <tr>
+                                    <td class="item-quantity">2</td>
+                                    <td class="item-description">
+                                        <strong>طابعة ليزر HP LaserJet Pro</strong>
+                                        <br>
+                                        <small>لون - طباعة مزدوجة - شبكة لاسلكية</small>
+                                    </td>
+                                    <td class="item-quantity">1</td>
+                                    <td class="item-price">2,500.00 ج.م</td>
+                                    <td class="item-total">2,500.00 ج.م</td>
+                                </tr>
+                                <tr>
+                                    <td class="item-quantity">3</td>
+                                    <td class="item-description">
+                                        <strong>ملحقات وأسلاك متنوعة</strong>
+                                        <br>
+                                        <small>شواحن، كابلات، محولات، أجهزة تخزين</small>
+                                    </td>
+                                    <td class="item-quantity">1</td>
+                                    <td class="item-price">6,250.00 ج.م</td>
+                                    <td class="item-total">6,250.00 ج.م</td>
+                                </tr>
+                                <tr>
+                                    <td class="item-quantity">4</td>
+                                    <td class="item-description">
+                                        <strong>خدمات التركيب والتهيئة</strong>
+                                        <br>
+                                        <small>تركيب البرامج، تهيئة الأنظمة، تدريب أساسي</small>
+                                    </td>
+                                    <td class="item-quantity">1</td>
+                                    <td class="item-price">1,500.00 ج.م</td>
+                                    <td class="item-total">1,500.00 ج.م</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Totals Section -->
+                    <div class="totals-section">
+                        <div class="total-row">
+                            <div class="total-label">المجموع الفرعي:</div>
+                            <div class="total-value">27,250.00 ج.م</div>
+                        </div>
+                        <div class="total-row">
+                            <div class="total-label">الخصم (5%):</div>
+                            <div class="total-value">-1,362.50 ج.م</div>
+                        </div>
+                        <div class="total-row">
+                            <div class="total-label">الضريبة (15%):</div>
+                            <div class="total-value">3,883.13 ج.م</div>
+                        </div>
+                        <div class="total-row">
+                            <div class="total-label">الشحن والتوصيل:</div>
+                            <div class="total-value">500.00 ج.م</div>
+                        </div>
+                        <div class="total-row total-grand">
+                            <div class="total-label">الإجمالي النهائي:</div>
+                            <div class="total-value">30,270.63 ج.م</div>
+                        </div>
+                    </div>
+
+                    <!-- Notes Section -->
+                    <div class="notes-section">
+                        <h3>ملاحظات وشروط</h3>
+                        <div class="notes-content">
+                            <p>• مدة السداد: 30 يوم من تاريخ الفاتورة</p>
+                            <p>• تأخير السداد: 2% شهرياً من المبلغ المستحق</p>
+                            <p>• الضمان: سنة واحدة على جميع المنتجات</p>
+                            <p>• الدعم الفني: متاح خلال أوقات العمل الرسمية</p>
+                            <p>• جميع الأسعار تشمل الضريبة المضافة</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions Sidebar -->
+                <div class="actions-sidebar">
+                    <h3 class="actions-title">إدارة الفاتورة</h3>
+
+                    <!-- Status Actions -->
+                    <div class="action-group">
+                        <div class="action-group-title">
+                            <i class="fas fa-tasks"></i>
+                            حالة الفاتورة
+                        </div>
+                        <div class="action-buttons-vertical">
+                            <button class="btn btn-success">
+                                <i class="fas fa-check-circle"></i> تعيين كمدفوعة
+                            </button>
+                            <button class="btn btn-warning">
+                                <i class="fas fa-clock"></i> تأجيل الاستحقاق
+                            </button>
+                            <button class="btn btn-danger">
+                                <i class="fas fa-times-circle"></i> إلغاء الفاتورة
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Payment Actions -->
+                    <div class="action-group">
+                        <div class="action-group-title">
+                            <i class="fas fa-money-bill-wave"></i>
+                            تسديد المبلغ
+                        </div>
+                        <div class="payment-section">
+                            <div class="payment-title">طرق الدفع المتاحة</div>
+                            <div class="payment-methods">
+                                <div class="payment-method active">
+                                    <i class="fas fa-university"></i>
+                                    <div>تحويل بنكي</div>
+                                </div>
+                                <div class="payment-method">
+                                    <i class="fas fa-credit-card"></i>
+                                    <div>بطاقة ائتمان</div>
+                                </div>
+                                <div class="payment-method">
+                                    <i class="fas fa-mobile-alt"></i>
+                                    <div>محفظة إلكترونية</div>
+                                </div>
+                                <div class="payment-method">
+                                    <i class="fas fa-money-bill"></i>
+                                    <div>نقدي</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;">
+                                <i class="fas fa-check"></i> تسجيل السداد
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="action-group">
+                        <div class="action-group-title">
+                            <i class="fas fa-history"></i>
+                            سجل الفاتورة
+                        </div>
+                        <div class="timeline-section">
+                            <div class="timeline-item">
+                                <div class="timeline-icon">
+                                    <i class="fas fa-file-invoice"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">تم إنشاء الفاتورة</div>
+                                    <div class="timeline-date">20 مارس 2024 - 10:30 ص</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon">
+                                    <i class="fas fa-paper-plane"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">تم إرسال الفاتورة للعميل</div>
+                                    <div class="timeline-date">20 مارس 2024 - 11:15 ص</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon">
+                                    <i class="fas fa-eye"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">العميل شاهد الفاتورة</div>
+                                    <div class="timeline-date">21 مارس 2024 - 02:45 م</div>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-icon">
+                                    <i class="fas fa-bell"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">تم إرسال تذكير بالاستحقاق</div>
+                                    <div class="timeline-date">15 أبريل 2024 - 09:00 ص</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Related Actions -->
+                    <div class="action-group">
+                        <div class="action-group-title">
+                            <i class="fas fa-link"></i>
+                            إجراءات مرتبطة
+                        </div>
+                        <div class="action-buttons-vertical">
+                            <button class="btn btn-secondary">
+                                <i class="fas fa-copy"></i> نسخ الفاتورة
+                            </button>
+                            <button class="btn btn-secondary">
+                                <i class="fas fa-plus"></i> إنشاء فاتورة مشابهة
+                            </button>
+                            <button class="btn btn-secondary">
+                                <i class="fas fa-receipt"></i> عرض القيد المحاسبي
+                            </button>
+                            <button class="btn btn-secondary">
+                                <i class="fas fa-comments"></i> إضافة ملاحظة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // في قسم الـ JavaScript
+// إدارة القوائم الفرعية
+document.querySelectorAll('.has-submenu > a').forEach(item => {
+    item.addEventListener('click', function(e) {
+        e.preventDefault();
+        const parent = this.parentElement;
+        parent.classList.toggle('active');
+    });
+});
+
+// إغلاق القوائم الفرعية عند النقر خارجها (اختياري)
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.has-submenu')) {
+        document.querySelectorAll('.has-submenu').forEach(item => {
+            item.classList.remove('active');
+        });
+    }
+});
+        // Toggle sidebar on mobile
+        document.querySelector('.menu-toggle').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
+            document.querySelector('.overlay').classList.toggle('active');
+        });
+
+        document.querySelector('.overlay').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.remove('active');
+            this.classList.remove('active');
+        });
+
+        // Payment methods selection
+        document.querySelectorAll('.payment-method').forEach(method => {
+            method.addEventListener('click', function() {
+                document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Download PDF
+        document.getElementById('download-pdf').addEventListener('click', function() {
+            alert('جاري تحميل الفاتورة بصيغة PDF...');
+            // يمكن استبدال هذا باستدعاء API لتحميل PDF
+        });
+
+        // Download Excel
+        document.getElementById('download-excel').addEventListener('click', function() {
+            alert('جاري تصدير الفاتورة بصيغة Excel...');
+            // يمكن استبدال هذا باستدعاء API لتحميل Excel
+        });
+
+        // Send invoice
+        document.getElementById('send-invoice').addEventListener('click', function() {
+            if (confirm('هل تريد إرسال الفاتورة إلى العميل عبر البريد الإلكتروني؟')) {
+                alert('تم إرسال الفاتورة إلى العميل بنجاح');
+            }
+        });
+
+        // Edit invoice
+        document.getElementById('edit-invoice').addEventListener('click', function() {
+            alert('سيتم فتح نموذج تعديل الفاتورة');
+            // يمكن استبدال هذا بفتح صفحة التعديل
+        });
+
+        // Mark as paid
+        document.querySelector('.btn-success').addEventListener('click', function() {
+            if (confirm('هل تريد تعيين الفاتورة كمدفوعة؟')) {
+                document.querySelector('.invoice-status').textContent = 'مدفوعة';
+                document.querySelector('.invoice-status').className = 'invoice-status status-paid';
+                alert('تم تحديث حالة الفاتورة إلى مدفوعة');
+            }
+        });
+
+        // Print functionality
+        function printInvoice() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
